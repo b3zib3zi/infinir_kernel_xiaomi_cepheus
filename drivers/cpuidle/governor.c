@@ -8,8 +8,10 @@
  * This code is licenced under the GPL.
  */
 
-#include <linux/mutex.h>
+#include <linux/cpu.h>
 #include <linux/cpuidle.h>
+#include <linux/mutex.h>
+#include <linux/pm_qos.h>
 
 #include "cpuidle.h"
 
@@ -36,13 +38,14 @@ static struct cpuidle_governor * __cpuidle_find_governor(const char *str)
 /**
  * cpuidle_switch_governor - changes the governor
  * @gov: the new target governor
- *
- * NOTE: "gov" can be NULL to specify disabled
  * Must be called with cpuidle_lock acquired.
  */
 int cpuidle_switch_governor(struct cpuidle_governor *gov)
 {
 	struct cpuidle_device *dev;
+
+	if (!gov)
+		return -EINVAL;
 
 	if (gov == cpuidle_curr_governor)
 		return 0;
@@ -92,3 +95,27 @@ int cpuidle_register_governor(struct cpuidle_governor *gov)
 
 	return ret;
 }
+EXPORT_SYMBOL_GPL(cpuidle_register_governor);
+
+/**
+ * cpuidle_governor_latency_req - Compute a latency constraint for CPU
+ * @cpu: Target CPU
+ */
+int cpuidle_governor_latency_req(unsigned int cpu)
+{
+	int global_req = pm_qos_request_for_cpu(PM_QOS_CPU_DMA_LATENCY, cpu);
+	struct device *device = get_cpu_device(cpu);
+	int device_req = dev_pm_qos_raw_read_value(device);
+
+	/*
+	 * On this kernel a device resume latency of 0 means "no constraint"
+	 * (PM_QOS_RESUME_LATENCY_DEFAULT_VALUE, see also the menu governor),
+	 * and every CPU device exposes 0 by default. Taking it as a real limit
+	 * would keep the CPUs in their shallowest idle state.
+	 */
+	if (!device_req)
+		return global_req;
+
+	return device_req < global_req ? device_req : global_req;
+}
+EXPORT_SYMBOL_GPL(cpuidle_governor_latency_req);
