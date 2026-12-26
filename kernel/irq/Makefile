@@ -13,4 +13,5 @@ obj-$(CONFIG_PM_SLEEP) += pm.o
 obj-$(CONFIG_GENERIC_MSI_IRQ) += msi.o
 obj-$(CONFIG_GENERIC_IRQ_IPI) += ipi.o
 obj-$(CONFIG_SMP) += affinity.o
+obj-$(CONFIG_IRQ_SBALANCE) += sbalance.o
 obj-$(CONFIG_GENERIC_IRQ_DEBUGFS) += debugfs.o
