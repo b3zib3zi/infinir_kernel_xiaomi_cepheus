@@ -1723,6 +1723,14 @@ static ssize_t disksize_store(struct device *dev,
 	if (!disksize)
 		return -EINVAL;
 
+	/*
+	 * Simple LMK only acts when reclaim is stuck. With the size that the
+	 * ROM sets (half of the RAM), the swap is full long before that, and
+	 * the file cache gets dropped and read again all the time.
+	 */
+	if (IS_ENABLED(CONFIG_ANDROID_SIMPLE_LMK))
+		disksize = 6ULL * SZ_1G;
+
 	down_write(&zram->init_lock);
 	if (init_done(zram)) {
 		pr_info("Cannot change disksize for initialized device\n");

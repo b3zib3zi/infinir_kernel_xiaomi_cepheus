@@ -7460,7 +7460,8 @@ int __meminit init_per_zone_wmark_min(void)
 	}
 	/* 2.5% of the memory, unless it was set already */
 	if (kswapd_headroom_kbytes < 0)
-		kswapd_headroom_kbytes = lowmem_kbytes / 40;
+		kswapd_headroom_kbytes =
+			IS_ENABLED(CONFIG_ANDROID_SIMPLE_LMK) ? 0 : lowmem_kbytes / 40;
 	setup_per_zone_wmarks();
 	refresh_zone_stat_thresholds();
 	setup_per_zone_lowmem_reserve();

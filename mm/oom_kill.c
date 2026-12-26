@@ -466,9 +466,16 @@ static DECLARE_WAIT_QUEUE_HEAD(oom_reaper_wait);
 static struct task_struct *oom_reaper_list;
 static DEFINE_SPINLOCK(oom_reaper_lock);
 
-void __oom_reap_task_mm(struct mm_struct *mm)
+/*
+ * Returns false if nothing was reaped. Notifiers can sleep for an unbounded
+ * time, so an mm that has some is left to exit_mmap().
+ */
+bool __oom_reap_task_mm(struct mm_struct *mm)
 {
 	struct vm_area_struct *vma;
+
+	if (mm_has_notifiers(mm))
+		return false;
 
 	/*
 	 * Tell all users of get_user/copy_from_user etc... that the content
@@ -501,6 +508,8 @@ void __oom_reap_task_mm(struct mm_struct *mm)
 			tlb_finish_mmu(&tlb, vma->vm_start, vma->vm_end);
 		}
 	}
+
+	return true;
 }
 
 static bool oom_reap_task_mm(struct task_struct *tsk, struct mm_struct *mm)
