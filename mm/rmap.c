@@ -407,8 +407,14 @@ void unlink_anon_vmas(struct vm_area_struct *vma)
 		list_del(&avc->same_vma);
 		anon_vma_chain_free(avc);
 	}
-	if (vma->anon_vma)
+	if (vma->anon_vma) {
 		vma->anon_vma->num_active_vmas--;
+		/*
+		 * The VMA is still in use after mremap(MREMAP_DONTUNMAP), the
+		 * next page fault sets up a new anon_vma.
+		 */
+		vma->anon_vma = NULL;
+	}
 	unlock_anon_vma_root(root);
 
 	/*
