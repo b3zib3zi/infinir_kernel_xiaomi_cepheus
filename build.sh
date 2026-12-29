@@ -9,7 +9,7 @@ FINAL_KERNEL_ZIP=InfiniR_cepheus_v2.03_A15_KSUN.zip
 # paths
 TC="/home/raystef66/kernel/prebuilts"
 
-PATH=${TC}/clang-r416183b1/bin:${TC}/aarch64/bin:${TC}/arm/bin:$PATH
+PATH=${TC}/clang-r536225/bin:${TC}/aarch64/bin:${TC}/arm/bin:$PATH
 
 export LLVM=1
 export CC=clang
